@@ -1,0 +1,8 @@
+{
+  "name": "react-starter-databricks",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "package": "pnpm run build && node scripts/package.mjs",
+    "deploy": "pnpm run package && databricks bundle deploy && databricks bundle run app"
+  }
+}

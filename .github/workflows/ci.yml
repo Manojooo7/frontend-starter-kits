@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  in-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/sync.mjs --check
+
+  kit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { kit: [standard, databricks] }
+    defaults:
+      run: { working-directory: 'kits/${{ matrix.kit }}' }
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { package_json_file: 'kits/${{ matrix.kit }}/package.json' }
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: kits/${{ matrix.kit }}/.nvmrc
+          cache: pnpm
+          cache-dependency-path: kits/${{ matrix.kit }}/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run verify
+      - run: pnpm audit --audit-level=high
+      - run: pnpm run secrets
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:e2e
+      - if: matrix.kit == 'standard'
+        run: docker build --pull .
+      - if: matrix.kit == 'databricks'
+        run: pnpm run package

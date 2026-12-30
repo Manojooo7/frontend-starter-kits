@@ -1,0 +1,25 @@
+import { lazy, type ComponentType } from 'react';
+import type { Role } from '@/shared/auth';
+
+export interface AppRoute {
+  path: string;
+  Page: ComponentType;
+  /** Text in the top navigation. Leave out for pages reached another way. */
+  navLabel?: string;
+  /** Who may open it. Leave out for every signed-in user. */
+  roles?: readonly Role[];
+}
+
+/**
+ * Every page in the app. One entry gives you the route, its nav link and its
+ * role check. Pages are lazy, so each ships as its own chunk.
+ */
+export const ROUTES: AppRoute[] = [
+  { path: '/', Page: lazy(() => import('@/pages/HomePage')), navLabel: 'Home' },
+  {
+    path: '/users',
+    Page: lazy(() => import('@/pages/UsersPage')),
+    navLabel: 'Users',
+    roles: ['admin'],
+  },
+];

@@ -1,0 +1,4 @@
+# Formats staged files and scans them for secrets. Fast feedback only:
+# `git commit --no-verify` skips it, CI is the real gate.
+
+pnpm exec lint-staged

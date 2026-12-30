@@ -1,0 +1,12 @@
+command: ['node', 'server.mjs']
+
+env:
+  # Where /api/* is forwarded, e.g. https://my-api.example.com/api
+  # Leave empty while there is no API: calls then answer 404.
+  - name: API_URL
+    value: ''
+  # Which Databricks groups give which app role, as role:group pairs:
+  #   admin:my-app-admins,member:my-app-users
+  # Empty: everyone who can open the app is a "member".
+  - name: ROLE_GROUPS
+    value: ''

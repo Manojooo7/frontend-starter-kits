@@ -1,0 +1,10 @@
+# Build context = what CI would check out. Local env and deps stay out, so a
+# developer's .env can never be baked into an image.
+.git
+node_modules
+.pnpm-store
+dist
+.env
+.env.*
+!.env.example
+.husky

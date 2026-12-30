@@ -1,0 +1,33 @@
+# Build scripts pnpm is allowed to run at install time.
+#
+# A postinstall script runs arbitrary code from a transitive dependency on every
+# developer machine and CI runner, so each one is an explicit decision.
+#
+# unrs-resolver: native resolver for eslint-plugin-import-x. Declined: the
+# import-x rules enabled in eslint.config.js are purely syntactic. Flip to true
+# if you enable a resolution-dependent rule such as import-x/no-unresolved.
+allowBuilds:
+  unrs-resolver: false
+
+# Forced versions for transitive dependencies carrying a HIGH advisory that
+# their direct parent has not yet picked up. All are dev/build tooling, but
+# `pnpm audit --audit-level=high` is a blocking CI gate.
+#
+# Review on every dependency bump: once the parent ships a patched range, delete
+# the override rather than leaving it to rot.
+overrides:
+  fast-uri: ^3.1.6
+  brace-expansion: ^5.0.11
+  js-yaml: ^4.3.2
+  browserslist: ^4.28.7
+  source-map-js: ^1.2.2
+  cross-spawn: ^7.1.1
+
+# Advisories with no published fix, ignored so the audit gate stays usable.
+# Replace each with an override as soon as a patched version ships.
+#
+# GHSA-fc5q-39xc-vjpf  picomatch ReDoS, fixed in >=4.0.8 (not on npm yet).
+#                      Reached via vite, build tooling only.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fc5q-39xc-vjpf

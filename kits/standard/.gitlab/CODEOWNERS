@@ -1,0 +1,17 @@
+# Who reviews changes to the security-critical surface.
+# Replace @your-group with a real GitLab group. Enforced only on GitLab Premium;
+# on Free it is a review checklist for maintainers.
+
+* @your-group
+
+/src/shared/security/ @your-group
+/src/shared/lib/axios.ts @your-group
+/src/shared/schemas/ @your-group
+/src/shared/config/env.ts @your-group
+/eslint.config.js @your-group
+/.gitlab-ci.yml @your-group
+/.husky/ @your-group
+/scripts/ @your-group
+/package.json @your-group
+/pnpm-lock.yaml @your-group
+/pnpm-workspace.yaml @your-group
