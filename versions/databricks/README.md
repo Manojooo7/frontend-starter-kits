@@ -17,7 +17,8 @@ Then make it yours: the name in `package.json` and `databricks.yml`, `<title>` i
 heading in `src/app/layout/AppLayout.tsx` and `src/pages/SignInPage.tsx`, and `NAMESPACE` in
 `src/shared/security/storage.ts`.
 
-How the code is organised and how to add a screen: [docs/GUIDE.md](docs/GUIDE.md).
+How the code is organised and how to add a screen: [docs/GUIDE.md](docs/GUIDE.md). How sign-in works:
+[docs/SIGN-IN.md](docs/SIGN-IN.md).
 
 ## How it runs
 
