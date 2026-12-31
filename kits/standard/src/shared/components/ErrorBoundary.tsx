@@ -10,6 +10,8 @@ import { Button } from '@/shared/ui/button';
 interface Props {
   children?: ReactNode;
   resetKey?: unknown;
+  /** Shown instead of the full-page message, for something small like one card. */
+  fallback?: ReactNode;
 }
 
 interface State {
@@ -34,6 +36,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   override render() {
     if (!this.state.error) return this.props.children;
+    if (this.props.fallback !== undefined) return this.props.fallback;
 
     return (
       <div

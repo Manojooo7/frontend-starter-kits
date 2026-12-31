@@ -1,6 +1,6 @@
 # Why it is built this way
 
-**One shared core, two kits.** The kits differ only in hosting and sign-in, so everything else lives in
+**One shared core.** The two hostings differ only in hosting and sign-in, so everything else lives in
 `core/` and a fix is made once. A check on every pull request keeps Databricks out of `core/`.
 
 **The finished kits are committed.** `kits/` is generated, but keeping it in the repo means a team can
@@ -26,12 +26,28 @@ Databricks doesn't rebuild the app.
 **Roles fail closed.** If the user's Databricks groups can't be read, the app shows an error with a
 retry button. It never guesses a role.
 
+**The chat is an add-on to both hostings.** It is one folder, `addons/chat/`, put on top of either
+version. Apps without a chat don't carry its code or packages.
+
+**The chat screen is new code, not a copy.** `oxygen-chat-app` started from a Databricks template whose
+license allows use only with Databricks services. The screen here follows its behaviour but shares none
+of its code, so it can be used anywhere.
+
+**The chat uses a public stream format.** Answers arrive in the AI SDK's UI message stream, which other
+backends already produce and any language can write. The format is in `addons/chat/docs/CHAT.md`.
+
+**Open chats live in the query cache.** An answer keeps arriving while the user reads another chat, and
+signing out clears chats like all other data.
+
 ## Not proven yet
 
-The Databricks kit is tested with simulated sign-in headers and group lookups, not in a real workspace.
+The Databricks kits are tested with simulated sign-in headers and group lookups, not in a real workspace.
 On the first deploy, check that:
 
 - the user's name and email appear in the header
 - `ROLE_GROUPS` gives the right roles, with user authorization turned on
 - `/api` reaches your API and the API accepts the user's token
 - the app recovers when a Databricks session expires while a page is open
+- long chat answers arrive word by word and are not cut off
+
+The chat is tested with a pretend backend, not with a real model.

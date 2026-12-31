@@ -1,11 +1,13 @@
 # Frontend starter kits
 
-Two ready-to-copy React projects. They share the same code and differ only in hosting and sign-in.
+Ready-to-copy React projects. Pick a hosting, with or without a chat screen. They all share the same code.
 
-| Kit                                | Use it when                        | Hosting           | Sign-in                    |
-| ---------------------------------- | ---------------------------------- | ----------------- | -------------------------- |
-| [kits/standard](kits/standard)     | The app does not run on Databricks | Docker + nginx    | Your backend, any provider |
-| [kits/databricks](kits/databricks) | The app runs on Databricks Apps    | Small Node server | Databricks                 |
+| Kit                                                  | Hosting                            | Sign-in                    | Chat screen |
+| ---------------------------------------------------- | ---------------------------------- | -------------------------- | ----------- |
+| [kits/standard](kits/standard)                       | Anywhere: Docker + nginx           | Your backend, any provider | No          |
+| [kits/databricks](kits/databricks)                   | Databricks Apps: small Node server | Databricks                 | No          |
+| [kits/chat-app](kits/chat-app)                       | Anywhere: Docker + nginx           | Your backend, any provider | Yes         |
+| [kits/chat-app-databricks](kits/chat-app-databricks) | Databricks Apps: small Node server | Databricks                 | Yes         |
 
 ## Start an app
 
@@ -13,16 +15,16 @@ Copy one kit. It is a complete project and doesn't need the rest of this repo.
 
 ```bash
 git clone --depth 1 https://github.com/Manojooo7/frontend-starter-kits.git
-cp -r frontend-starter-kits/kits/standard my-app      # or kits/databricks
+cp -r frontend-starter-kits/kits/standard my-app      # or another kit
 cd my-app
 git init -b main
 pnpm install
 pnpm dev:mock                                         # no backend needed
 ```
 
-You need pnpm and Node 24 for the standard kit, or Node 22 for Databricks.
+You need pnpm, and Node 22 for the Databricks kits or Node 24 for the others.
 
-GitHub's "Use this template" button would copy both kits and the tooling around them, so copy a folder
+GitHub's "Use this template" button would copy every kit and the tooling around them, so copy a folder
 instead.
 
 ## What you get
@@ -34,7 +36,9 @@ instead.
 - One example feature, Users, that shows the full pattern
 - Unit, component and browser tests, secret scanning, git hooks and pull request checks
 
-It has no backend, database or chat screen.
+The chat kits add streamed answers, tool steps, choice forms, stop, retry and a chat history.
+
+No kit has a backend or a database.
 
 ## Docs
 
@@ -43,6 +47,7 @@ It has no backend, database or chat screen.
 | Set up a kit and deploy it                  | Its README: [standard](kits/standard/README.md), [Databricks](kits/databricks/README.md) |
 | Find your way around the code, add a screen | [GUIDE.md](core/docs/GUIDE.md), also in every kit under `docs/`                          |
 | Connect sign-in                             | [Standard](kits/standard/docs/SIGN-IN.md), [Databricks](kits/databricks/docs/SIGN-IN.md) |
+| Connect the chat to a backend               | [CHAT.md](addons/chat/docs/CHAT.md), also in the chat kits under `docs/`                 |
 | Know why it was built this way              | [DECISIONS.md](docs/DECISIONS.md)                                                        |
 
 ## Changing the kits
@@ -50,18 +55,20 @@ It has no backend, database or chat screen.
 `kits/` is generated. Don't edit it by hand.
 
 ```
-core/                  everything both kits share; never mentions a hosting platform
-versions/standard/     what only the standard kit has
-versions/databricks/   what only the Databricks kit has
-kits/                  the result: core + one version
+core/                  everything the kits share; never mentions a hosting platform
+versions/standard/     hosting and sign-in for anywhere
+versions/databricks/   hosting and sign-in for Databricks Apps
+addons/chat/           the chat screen; never mentions a hosting platform
+kits/                  the result: core + one version, with or without the chat
 ```
 
-1. Edit `core/` or `versions/`.
+1. Edit `core/`, `versions/` or `addons/`.
 2. Run `node scripts/sync.mjs`.
 3. In the kit, run `pnpm install && pnpm verify && pnpm test:e2e`.
 4. Commit both the source and `kits/`.
 
 New dependency? Run `pnpm add` inside a kit, then copy its `package.json` change and `pnpm-lock.yaml`
-to `core/`. Both kits use the same lockfile.
+to `core/`. The chat kits have more packages, so they have their own lockfile in `addons/chat/`: after
+any dependency change, run `pnpm install` in `kits/chat-app` too and copy its lockfile there.
 
-Pull requests fail if `kits/` is out of date or `core/` depends on Databricks.
+Pull requests fail if `kits/` is out of date or `core/` or `addons/` depends on Databricks.

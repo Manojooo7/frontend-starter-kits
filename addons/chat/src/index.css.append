@@ -1,0 +1,3 @@
+
+/* Tailwind has to see the classes the Markdown renderer uses. */
+@source '../node_modules/streamdown/dist/*.js';

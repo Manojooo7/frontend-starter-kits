@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { matchPath, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/app/router/routes';
 import { hasRole, useAuth } from '@/shared/auth';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
@@ -12,9 +12,10 @@ import { cn } from '@/shared/utils';
 export function AppLayout() {
   const { pathname } = useLocation();
   const { user, signOut } = useAuth();
+  const fullHeight = ROUTES.some((route) => route.fullHeight && matchPath(route.path, pathname));
 
   return (
-    <div className="min-h-screen">
+    <div className={fullHeight ? 'flex h-dvh flex-col' : 'min-h-screen'}>
       <header className="border-b">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-6 px-4 py-3">
           <span className="font-semibold">React Starter</span>
@@ -23,7 +24,7 @@ export function AppLayout() {
               <NavLink
                 key={route.path}
                 to={route.path}
-                end
+                end={route.path === '/'}
                 className={({ isActive }) =>
                   cn('text-sm', isActive ? 'text-foreground font-medium' : 'text-muted-foreground')
                 }
@@ -43,7 +44,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className={fullHeight ? 'min-h-0 flex-1' : 'mx-auto max-w-5xl px-4 py-8'}>
         {/* resetKey clears a crashed page once the user navigates away. */}
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<Spinner className="mx-auto size-6" />}>

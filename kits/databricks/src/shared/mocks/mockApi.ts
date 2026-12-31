@@ -72,10 +72,11 @@ export function installMockApi(routes: MockRoute[], delayMs = 250) {
     await new Promise((resolve) => setTimeout(resolve, delayMs));
     const { status, data } = answer(routes, config);
     // Cloned, like a real response: callers can't mutate the fixtures by accident.
+    // A stream can only be read once, so it is handed over as it is.
     const response = {
       status,
       statusText: '',
-      data: structuredClone(data),
+      data: data instanceof ReadableStream ? data : structuredClone(data),
       headers: new AxiosHeaders(),
       config,
     };

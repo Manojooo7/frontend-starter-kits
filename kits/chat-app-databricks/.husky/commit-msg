@@ -1,0 +1,4 @@
+# Enforce Conventional Commits:  <type>(<scope>): <subject>
+# Example: feat(auth): add idle session timeout. Rules in commitlint.config.js.
+
+pnpm exec commitlint --edit "$1"
