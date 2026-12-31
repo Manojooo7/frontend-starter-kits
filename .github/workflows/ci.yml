@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { kit: [standard, databricks] }
+      matrix: { kit: [standard, databricks, chat-app, chat-app-databricks] }
     defaults:
       run: { working-directory: 'kits/${{ matrix.kit }}' }
     env:
@@ -39,7 +39,7 @@ jobs:
       - run: pnpm run secrets
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:e2e
-      - if: matrix.kit == 'standard'
+      - if: matrix.kit == 'standard' || matrix.kit == 'chat-app'
         run: docker build --pull .
-      - if: matrix.kit == 'databricks'
+      - if: endsWith(matrix.kit, 'databricks')
         run: pnpm run package

@@ -8,6 +8,8 @@ export interface AppRoute {
   navLabel?: string;
   /** Who may open it. Leave out for every signed-in user. */
   roles?: readonly Role[];
+  /** The page fills the window under the header and does its own scrolling. */
+  fullHeight?: boolean;
 }
 
 /**
