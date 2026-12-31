@@ -14,6 +14,10 @@ Everything is in `src/features/chat`. The page is `src/pages/ChatPage.tsx`.
 
 ## What the backend provides
 
+A ready one in Python is in
+[backends/chat-python](https://github.com/Manojooo7/frontend-starter-kits/tree/main/backends/chat-python).
+Read on to write your own.
+
 All under `VITE_API_URL` (`/api`). Every endpoint must check that the chat belongs to the signed-in user.
 
 | Endpoint            | Answers with                                                             |

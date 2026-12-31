@@ -1,0 +1,15 @@
+# How Databricks Apps starts this. It installs what uv.lock lists.
+command: ['uv', 'run', '--no-dev', 'python', '-m', 'app.main']
+
+env:
+  # The serving endpoint named in databricks.yml.
+  - name: MODEL
+    valueFrom: model
+  # Where chats are kept: projects/<project>/branches/<branch>/endpoints/<endpoint>
+  # Empty: a file that is lost whenever the app restarts. Fine for a first try only.
+  - name: LAKEBASE_ENDPOINT
+    value: ''
+  # Which Databricks groups give which app role: admin:my-app-admins,member:my-app-users
+  # Empty: everyone who can open the app is a "member".
+  - name: ROLE_GROUPS
+    value: ''

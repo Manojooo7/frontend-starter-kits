@@ -38,7 +38,8 @@ instead.
 
 The chat kits add streamed answers, tool steps, choice forms, stop, retry and a chat history.
 
-No kit has a backend or a database.
+The kits have no backend. For the chat there is one in Python, in
+[backends/chat-python](backends/chat-python): copy that folder next to your app.
 
 ## Docs
 
@@ -59,6 +60,7 @@ core/                  everything the kits share; never mentions a hosting platf
 versions/standard/     hosting and sign-in for anywhere
 versions/databricks/   hosting and sign-in for Databricks Apps
 addons/chat/           the chat screen; never mentions a hosting platform
+backends/chat-python/  the backend for the chat kits; a project of its own, not generated
 kits/                  the result: core + one version, with or without the chat
 ```
 
