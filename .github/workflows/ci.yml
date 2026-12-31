@@ -20,7 +20,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kit: [standard, databricks, chat-app, chat-app-databricks, chat-app-databricks-express]
+        kit:
+          - standard
+          - databricks
+          - chat-app
+          - chat-app-databricks
+          - chat-app-databricks-express
+          - dashboard-app
+          - dashboard-app-databricks
     defaults:
       run: { working-directory: 'kits/${{ matrix.kit }}' }
     services:
@@ -48,7 +55,7 @@ jobs:
       - run: pnpm run secrets
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:e2e
-      - if: matrix.kit == 'standard' || matrix.kit == 'chat-app'
+      - if: "!contains(matrix.kit, 'databricks')"
         run: docker build --pull .
       - if: contains(matrix.kit, 'databricks')
         run: pnpm run package

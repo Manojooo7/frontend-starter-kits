@@ -1,0 +1,7 @@
+{
+  "name": "dashboard-app",
+  "dependencies": {
+    "react-is": "19.2.7",
+    "recharts": "3.11.3"
+  }
+}

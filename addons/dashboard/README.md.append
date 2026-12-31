@@ -1,0 +1,9 @@
+
+## Dashboard, tables and multi-step form
+
+The app opens on a dashboard with number tiles and charts. Requests has a table with search, filters and
+column choice, and a form in three steps that is saved as a draft along the way. `pnpm dev:mock` has sample
+data for all of it.
+
+Your backend needs a few endpoints. They and how to make the screens yours are in
+[docs/DASHBOARD.md](docs/DASHBOARD.md).

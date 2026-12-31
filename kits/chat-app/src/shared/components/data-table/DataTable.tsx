@@ -1,11 +1,16 @@
-import { useTable, type RowData } from '@tanstack/react-table';
+import {
+  useTable,
+  type ColumnFiltersState,
+  type RowData,
+  type Updater,
+} from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/shared/ui/button';
-import { Input } from '@/shared/ui/input';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table';
-import { dataTableFeatures, type DataTableColumn } from './features';
+import { DataTableToolbar, type DataTableFilter } from './DataTableToolbar';
+import { dataTableFeatures, type DataTableColumn, type DataTableInstance } from './features';
 
 interface DataTableProps<T extends RowData> {
   columns: DataTableColumn<T>[];
@@ -16,6 +21,16 @@ interface DataTableProps<T extends RowData> {
   onRetry?: () => void;
   /** Adds a search box over every text column. */
   searchLabel?: string;
+  /**
+   * One dropdown per column, filled with the values found in that column. Give
+   * those columns `filterFn: 'equalsString'`.
+   */
+  filters?: DataTableFilter[];
+  /** Adds a menu for hiding columns. */
+  columnToggle?: boolean;
+  /** Pass both to keep the chosen filters somewhere else, such as the URL. */
+  columnFilters?: ColumnFiltersState;
+  onColumnFiltersChange?: (updater: Updater<ColumnFiltersState>) => void;
   emptyMessage?: string;
   pageSize?: number;
 }
@@ -44,8 +59,44 @@ function MessageRow({ span, children }: { span: number; children: ReactNode }) {
   );
 }
 
+function Pager<T extends RowData>({
+  table,
+  first,
+  pageSize,
+  total,
+}: {
+  table: DataTableInstance<T>;
+  first: number;
+  pageSize: number;
+  total: number;
+}) {
+  return (
+    <div className="text-muted-foreground flex items-center justify-end gap-3 text-sm">
+      <span>
+        {first}–{Math.min(first + pageSize - 1, total)} of {total}
+      </span>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => table.previousPage()}
+        disabled={!table.getCanPreviousPage()}
+      >
+        Previous
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => table.nextPage()}
+        disabled={!table.getCanNextPage()}
+      >
+        Next
+      </Button>
+    </div>
+  );
+}
+
 /**
- * Sorting, search and paging over rows already in the browser. For lists too
+ * Sorting, search, filters and paging over rows already in the browser. For lists too
  * big to load at once, page on the server instead (see usePagination).
  */
 export function DataTable<T extends RowData>({
@@ -55,6 +106,10 @@ export function DataTable<T extends RowData>({
   isLoading = false,
   onRetry,
   searchLabel,
+  filters,
+  columnToggle,
+  columnFilters,
+  onColumnFiltersChange,
   emptyMessage = 'Nothing to show.',
   pageSize = 10,
 }: DataTableProps<T>) {
@@ -65,16 +120,20 @@ export function DataTable<T extends RowData>({
     getRowId,
     globalFilterFn: 'includesString',
     initialState: { pagination: { pageIndex: 0, pageSize } },
+    ...(columnFilters && onColumnFiltersChange
+      ? { state: { columnFilters }, onColumnFiltersChange }
+      : {}),
   });
 
   const { rows } = table.getRowModel();
+  const span = table.getVisibleLeafColumns().length;
   const total = table.getPrePaginatedRowModel().rows.length;
   const first = table.state.pagination.pageIndex * pageSize + 1;
 
   const renderBody = () => {
     if (isLoading) {
       return (
-        <MessageRow span={columns.length}>
+        <MessageRow span={span}>
           <Skeleton className="h-6 w-full" />
           <span className="sr-only">Loading</span>
         </MessageRow>
@@ -82,7 +141,7 @@ export function DataTable<T extends RowData>({
     }
     if (onRetry) {
       return (
-        <MessageRow span={columns.length}>
+        <MessageRow span={span}>
           <p className="mb-3">This list couldn&apos;t be loaded.</p>
           <Button variant="outline" onClick={onRetry}>
             Try again
@@ -90,11 +149,11 @@ export function DataTable<T extends RowData>({
         </MessageRow>
       );
     }
-    if (rows.length === 0) return <MessageRow span={columns.length}>{emptyMessage}</MessageRow>;
+    if (rows.length === 0) return <MessageRow span={span}>{emptyMessage}</MessageRow>;
 
     return rows.map((row) => (
       <TableRow key={row.id}>
-        {row.getAllCells().map((cell) => (
+        {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id}>
             <table.FlexRender cell={cell} />
           </TableCell>
@@ -105,16 +164,13 @@ export function DataTable<T extends RowData>({
 
   return (
     <div className="space-y-4">
-      {searchLabel && (
-        <Input
-          type="search"
-          className="max-w-xs"
-          placeholder={searchLabel}
-          aria-label={searchLabel}
-          value={String(table.state.globalFilter ?? '')}
-          onChange={(event) => table.setGlobalFilter(event.target.value)}
-        />
-      )}
+      <DataTableToolbar
+        table={table}
+        searchText={String(table.state.globalFilter ?? '')}
+        searchLabel={searchLabel}
+        filters={filters}
+        columnToggle={columnToggle}
+      />
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -145,29 +201,7 @@ export function DataTable<T extends RowData>({
           <TableBody>{renderBody()}</TableBody>
         </Table>
       </div>
-      {total > pageSize && (
-        <div className="text-muted-foreground flex items-center justify-end gap-3 text-sm">
-          <span>
-            {first}–{Math.min(first + pageSize - 1, total)} of {total}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      {total > pageSize && <Pager table={table} first={first} pageSize={pageSize} total={total} />}
     </div>
   );
 }
