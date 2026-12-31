@@ -131,10 +131,14 @@ function answer(body: unknown) {
   const question = (messages.at(-1)?.parts ?? [])
     .flatMap((part) => (part.type === 'text' ? [part.text] : []))
     .join('\n');
-  const title = chats.find((chat) => chat.id === id)?.title ?? question.slice(0, 60);
+  const known = chats.find((chat) => chat.id === id);
+  const title = known?.title ?? question.slice(0, 60);
   const save = (all: ChatMessage[]) => {
     const updatedAt = new Date().toISOString();
-    chats = [{ id, title, updatedAt, messages: all }, ...chats.filter((chat) => chat.id !== id)];
+    chats = [
+      { ...known, id, title, updatedAt, messages: all },
+      ...chats.filter((chat) => chat.id !== id),
+    ];
   };
   save(messages);
 
@@ -155,7 +159,7 @@ export const chatMocks: MockRoute[] = [
   {
     method: 'get',
     path: '/chats',
-    handle: () => chats.map(({ id, title, updatedAt }) => ({ id, title, updatedAt })),
+    handle: () => chats.map(({ messages: _, ...summary }) => summary),
   },
   {
     method: 'get',
@@ -175,6 +179,8 @@ export const chatMocks: MockRoute[] = [
     },
   },
   { method: 'post', path: '/chat', handle: ({ body }) => answer(body) },
+  // In mock mode closing the connection already stops the answer.
+  { method: 'post', path: '/chats/:id/stop', handle: () => null },
 ];
 
 chatMocks.push({
@@ -185,6 +191,16 @@ chatMocks.push({
     const rated = chat?.messages.find(({ id }) => id === params.get('messageId'));
     if (!rated) throw new MockError(404, { message: 'This answer no longer exists.' });
     rated.metadata = body as ChatMessage['metadata'];
+    return null;
+  },
+});
+
+chatMocks.push({
+  method: 'put',
+  path: '/chats/:id/shared',
+  handle: ({ params, body }) => {
+    const chat = chats.find(({ id }) => id === params.get('id'));
+    if (chat) chat.shared = (body as { shared: boolean }).shared;
     return null;
   },
 });

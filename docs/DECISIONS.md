@@ -37,6 +37,13 @@ is new code that shares none of Oxygen's.
 **Both screens talk to the backend in the same way.** The calls, stream handling and mocks are in
 `addons/chat/`. The Oxygen screen was moved onto them, so one backend serves both and a fix is made once.
 
+**The Express server is a kit of its own.** It follows the Oxygen chat app's server, so the same license
+applies and it is only in a Databricks kit. It uses the same endpoints as any other backend for the screen,
+which is why the screen needed no second version.
+
+**The Express kit deploys as one file.** Its packages are bundled at build time, so a start on Databricks
+installs nothing, as with the other Databricks kits.
+
 **The chat uses a public stream format.** Answers arrive in the AI SDK's UI message stream, which other
 backends already produce and any language can write. The format is in `addons/chat/docs/CHAT.md`.
 
@@ -61,5 +68,5 @@ On the first deploy, check that:
 - the app recovers when a Databricks session expires while a page is open
 - long chat answers arrive word by word and are not cut off
 
-The chat and its backend are tested with a pretend model, not a real one. Lakebase sign-in is not tested;
-plain Postgres is.
+The chat and both its backends, Express and Python, are tested with a pretend model and an ordinary
+Postgres. A real model or agent, Lakebase and MLflow are still to be tried.

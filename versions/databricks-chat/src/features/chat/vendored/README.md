@@ -18,5 +18,6 @@ Every file was changed to fit this kit:
 - React 19 and AI SDK 7.
 - The sidebar also links to the app's other pages.
 - Labels for screen readers.
-- Left out: sharing a chat, picking up an answer after a page reload, keeping a half-written question
+- Sharing a chat and picking up an answer after a page reload are off until `config.ts` turns them on.
+- Left out: keeping a half-written question
   after a page reload, `?query=` links, and the "Ephemeral", "Feedback disabled" and missing-scope notices.

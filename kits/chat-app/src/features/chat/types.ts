@@ -11,4 +11,6 @@ export interface ChatSummary {
 
 export interface SavedChatRecord extends ChatSummary {
   messages: ChatMessage[];
+  /** The answer is still being written. Only with RESUMABLE. */
+  answering?: boolean;
 }

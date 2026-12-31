@@ -1,9 +1,8 @@
-import { Chat } from '@ai-sdk/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { Conversation } from './conversation';
 import { deleteChat, getChat, getChats } from './services';
-import { chatTransport } from './transport';
-import type { ChatMessage, ChatSummary } from './types';
+import type { ChatSummary, SavedChatRecord } from './types';
 
 const CHATS_KEY = ['chats'];
 const conversationKey = (id: string) => ['conversation', id];
@@ -18,14 +17,13 @@ export const useChats = () => useQuery({ queryKey: CHATS_KEY, queryFn: getChats 
 function useCreateConversation() {
   const queryClient = useQueryClient();
   return useCallback(
-    (id: string, messages: ChatMessage[] = []) =>
-      new Chat<ChatMessage>({
+    (id: string, saved?: SavedChatRecord) =>
+      // The server may have named the chat, and it moves to the top.
+      new Conversation(
         id,
-        messages,
-        transport: chatTransport,
-        // The server may have named the chat, and it moves to the top.
-        onFinish: () => void queryClient.invalidateQueries({ queryKey: CHATS_KEY }),
-      }),
+        () => void queryClient.invalidateQueries({ queryKey: CHATS_KEY }),
+        saved,
+      ),
     [queryClient],
   );
 }
@@ -34,7 +32,7 @@ export function useConversation(id: string) {
   const createConversation = useCreateConversation();
   return useQuery({
     queryKey: conversationKey(id),
-    queryFn: async () => createConversation(id, (await getChat(id)).messages),
+    queryFn: async () => createConversation(id, await getChat(id)),
     // The open conversation is newer than the saved one.
     staleTime: Infinity,
   });
@@ -62,7 +60,7 @@ export function useDeleteChat() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await queryClient.getQueryData<Chat<ChatMessage>>(conversationKey(id))?.stop();
+      await queryClient.getQueryData<Conversation>(conversationKey(id))?.stop();
       await deleteChat(id);
     },
     onSuccess: (_, id) => {

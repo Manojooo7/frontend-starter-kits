@@ -1,0 +1,51 @@
+# Databricks Asset Bundle. Deploys the packaged app: `pnpm run deploy`.
+bundle:
+  name: my-app
+
+variables:
+  serving_endpoint:
+    description: The model or agent that answers. `databricks serving-endpoints list` shows them.
+    default: my-serving-endpoint
+
+sync:
+  # Only the packaged output is uploaded. It is git-ignored, so it must be named here.
+  paths:
+    - ./deploy
+  include:
+    - deploy/**
+
+resources:
+  apps:
+    app:
+      name: my-app-${bundle.target}
+      description: Chat app
+      source_code_path: ./deploy
+      # Lets the app call the endpoint as the user (MODEL_AS_USER in app.yaml).
+      # user_api_scopes:
+      #   - model-serving
+      resources:
+        - name: serving-endpoint
+          serving_endpoint:
+            name: ${var.serving_endpoint}
+            permission: CAN_QUERY
+        # Saved chats, in Lakebase. Needs LAKEBASE_ENDPOINT in app.yaml. Give each target its own branch
+        # or project. The names: `databricks postgres list-branches projects/my-project`, then
+        # `databricks postgres list-databases <branch>`.
+        # - name: postgres
+        #   postgres:
+        #     branch: projects/my-project/branches/production
+        #     database: projects/my-project/branches/production/databases/my-database
+        #     permission: CAN_CONNECT_AND_CREATE
+        # The experiment your agent writes its traces to. Needs MLFLOW_EXPERIMENT_ID in app.yaml.
+        # - name: experiment
+        #   experiment:
+        #     experiment_id: '1234567890'
+        #     permission: CAN_EDIT
+
+targets:
+  dev:
+    default: true
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

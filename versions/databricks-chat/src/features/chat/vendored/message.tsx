@@ -29,6 +29,7 @@ interface PreviewMessageProps {
   /** The failed question that sending the form replaces. */
   replaces?: string;
   canEdit: boolean;
+  readOnly: boolean;
   approval: Approval;
   onSend: (text: string, messageId?: string) => void;
   onRate: (messageId: string, rating: Rating) => Promise<void>;
@@ -104,6 +105,7 @@ export const PreviewMessage = memo(function PreviewMessage({
   canAnswer,
   replaces,
   canEdit,
+  readOnly,
   approval,
   onSend,
   onRate,
@@ -192,7 +194,7 @@ export const PreviewMessage = memo(function PreviewMessage({
               errorCount={errors.length}
               showErrors={showErrors}
               onToggleErrors={() => setShowErrors(!showErrors)}
-              onRate={onRate}
+              onRate={readOnly ? undefined : onRate}
             />
           )}
 

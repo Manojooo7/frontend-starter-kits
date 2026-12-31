@@ -2,12 +2,13 @@
 
 Ready-to-copy React projects. Pick a hosting, with or without a chat screen. They share the same core.
 
-| Kit                                                  | Hosting                            | Sign-in                    | Chat screen |
-| ---------------------------------------------------- | ---------------------------------- | -------------------------- | ----------- |
-| [kits/standard](kits/standard)                       | Anywhere: Docker + nginx           | Your backend, any provider | No          |
-| [kits/databricks](kits/databricks)                   | Databricks Apps: small Node server | Databricks                 | No          |
-| [kits/chat-app](kits/chat-app)                       | Anywhere: Docker + nginx           | Your backend, any provider | Yes         |
-| [kits/chat-app-databricks](kits/chat-app-databricks) | Databricks Apps: small Node server | Databricks                 | Oxygen's    |
+| Kit                                                                  | Hosting                                               | Sign-in                    | Chat screen |
+| -------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------- | ----------- |
+| [kits/standard](kits/standard)                                       | Anywhere: Docker + nginx                              | Your backend, any provider | No          |
+| [kits/databricks](kits/databricks)                                   | Databricks Apps: small Node server                    | Databricks                 | No          |
+| [kits/chat-app](kits/chat-app)                                       | Anywhere: Docker + nginx                              | Your backend, any provider | Yes         |
+| [kits/chat-app-databricks](kits/chat-app-databricks)                 | Databricks Apps: small Node server                    | Databricks                 | Oxygen's    |
+| [kits/chat-app-databricks-express](kits/chat-app-databricks-express) | Databricks Apps: Express server with the chat backend | Databricks                 | Oxygen's    |
 
 ## Start an app
 
@@ -37,13 +38,16 @@ instead.
 - Unit, component and browser tests, secret scanning, git hooks and pull request checks
 
 The chat kits add streamed answers, tool steps, choice forms, stop, retry and a chat history. The
-Databricks one has the Oxygen chat app's screen, which can also edit a question and rate an answer.
+Databricks ones have the Oxygen chat app's screen, which can also edit a question and rate an answer.
 
-**`kits/chat-app-databricks` may only be used with Databricks services.** The Oxygen screen comes from a
-Databricks template, and that is its [license](versions/databricks-chat/src/features/chat/vendored/LICENSE).
-The other kits have no such limit.
+`chat-app-databricks-express` is the only complete one: its Express server calls your model or agent, saves
+chats in Lakebase, shares them by link and keeps answering when the page is reloaded.
 
-The kits have no backend. For the chat there is one in Python, in
+**The two `chat-app-databricks` kits may only be used with Databricks services.** The Oxygen screen and
+parts of the Express server come from a Databricks template, and that is its
+[license](versions/databricks-chat/src/features/chat/vendored/LICENSE). The other three have no such limit.
+
+The other kits have no backend. For the chat there is one in Python, in
 [backends/chat-python](backends/chat-python): copy that folder next to your app.
 
 ## Docs
@@ -66,7 +70,8 @@ versions/standard/         hosting and sign-in for anywhere
 versions/databricks/       hosting and sign-in for Databricks Apps
 addons/chat/               the chat screen; never mentions a hosting platform
 versions/databricks-chat/  the Oxygen screen, put over addons/chat; Databricks only
-backends/chat-python/      the backend for the chat kits; a project of its own, not generated
+versions/databricks-chat-express/  the Express server, for that screen; Databricks only
+backends/chat-python/      the Python backend for the other chat kits; a project of its own, not generated
 kits/                      the result: core + one version, with or without the chat
 ```
 
@@ -76,8 +81,8 @@ kits/                      the result: core + one version, with or without the c
 4. Commit both the source and `kits/`.
 
 New dependency? Run `pnpm add` inside a kit, then copy its `package.json` change and `pnpm-lock.yaml`
-to `core/`. The chat kits have more packages, so they have their own lockfiles in `addons/chat/` and
-`versions/databricks-chat/`: after any dependency change, run `pnpm install` in `kits/chat-app` and
-`kits/chat-app-databricks` too and copy their lockfiles there.
+to `core/`. The chat kits have more packages, so they have their own lockfiles in `addons/chat/`,
+`versions/databricks-chat/` and `versions/databricks-chat-express/`: after any dependency change, run
+`pnpm install` in those three kits too and copy their lockfiles there.
 
 Pull requests fail if `kits/` is out of date or `core/` or `addons/` depends on Databricks.

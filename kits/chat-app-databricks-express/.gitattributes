@@ -1,0 +1,31 @@
+# Normalise line endings.
+#
+# The team develops on Windows. Without this, git stores whatever each machine
+# happens to produce, and a file touched on a different machine shows up as
+# 100% changed in the diff — which buries real changes during code review and
+# makes `git blame` useless for tracing when a security-relevant line changed.
+#
+# `text=auto eol=lf` stores LF in the repository and checks out LF, matching
+# the `endOfLine: "lf"` Prettier setting.
+* text=auto eol=lf
+
+# Explicitly binary — never normalise, never diff as text.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.eot   binary
+*.pdf   binary
+
+# SVG is text, and script-capable, so it is normalised like any other text file rather than treated as an opaque blob.
+*.svg   text eol=lf
+
+# Lockfile: generated, and enormous. Collapse it in diffs so it does not drown
+# out reviewable changes, but keep it tracked — CI installs with
+# --frozen-lockfile and the lockfile is what pins our dependency versions.
+pnpm-lock.yaml linguist-generated=true -diff

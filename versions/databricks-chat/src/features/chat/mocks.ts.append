@@ -10,3 +10,13 @@ chatMocks.push({
     return null;
   },
 });
+
+chatMocks.push({
+  method: 'put',
+  path: '/chats/:id/shared',
+  handle: ({ params, body }) => {
+    const chat = chats.find(({ id }) => id === params.get('id'));
+    if (chat) chat.shared = (body as { shared: boolean }).shared;
+    return null;
+  },
+});

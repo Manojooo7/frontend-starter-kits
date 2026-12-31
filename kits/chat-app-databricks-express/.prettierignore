@@ -1,0 +1,23 @@
+# Generated or vendored — not ours to format.
+node_modules
+dist
+dist-ssr
+coverage
+pnpm-lock.yaml
+
+# pnpm's store, which CI materialises inside the project directory so GitLab can
+# cache it. Listed here as well as in .gitignore: prettier's default ignore-path
+# happens to include .gitignore, but the `format` job must not depend on that.
+.pnpm-store
+
+
+# Vendored upstream stylesheet. Kept byte-identical to shadcn's dist copy so
+# that re-vendoring after an upgrade produces a readable diff.
+src/shared/ui/shadcn-tailwind.css
+
+# Prettier has no parser for a CODEOWNERS file, so `prettier --check .`
+# errors on it rather than skipping it.
+.gitlab/CODEOWNERS
+
+# Assets.
+public

@@ -1,12 +1,18 @@
 // From databricks/app-templates, changed for this kit. License: ./LICENSE (Databricks use only).
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
+import { SHARING } from '../config';
+import { useShareChat } from '../sharing';
 import type { ChatSummary } from '../types';
-import { OverflowIcon, TrashIcon } from './icons';
+import { CheckIcon, OverflowIcon, ShareIcon, TrashIcon } from './icons';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { SidebarMenuAction, SidebarMenuButton, SidebarMenuItem } from './ui/sidebar';
@@ -16,6 +22,33 @@ interface ChatItemProps {
   isActive: boolean;
   onDelete: (chatId: string) => void;
   setOpenMobile: (open: boolean) => void;
+}
+
+function ShareMenu({ chat }: { chat: ChatSummary }) {
+  const { mutate: share } = useShareChat();
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="cursor-pointer">
+        <ShareIcon />
+        <span>Share</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuPortal>
+        <DropdownMenuSubContent>
+          {[false, true].map((shared) => (
+            <DropdownMenuItem
+              key={String(shared)}
+              className="cursor-pointer"
+              aria-current={Boolean(chat.shared) === shared}
+              onSelect={() => share({ id: chat.id, shared })}
+            >
+              {Boolean(chat.shared) === shared ? <CheckIcon /> : <div className="size-4" />}
+              <span>{shared ? 'Anyone with the link' : 'Private'}</span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuSubContent>
+      </DropdownMenuPortal>
+    </DropdownMenuSub>
+  );
 }
 
 export const ChatItem = memo(function ChatItem({
@@ -45,6 +78,7 @@ export const ChatItem = memo(function ChatItem({
         </DropdownMenuTrigger>
 
         <DropdownMenuContent side="bottom" align="end">
+          {SHARING && <ShareMenu chat={chat} />}
           <DropdownMenuItem
             className="text-destructive focus:bg-destructive/15 focus:text-destructive cursor-pointer dark:text-red-500"
             onSelect={() => onDelete(chat.id)}

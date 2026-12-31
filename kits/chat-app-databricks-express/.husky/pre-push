@@ -1,0 +1,7 @@
+# Last check before code leaves this machine. Same checks run in CI, which
+# cannot be skipped with --no-verify.
+
+pnpm run verify
+node scripts/check-branch-name.mjs
+node scripts/block-protected-push.mjs
+pnpm audit --audit-level=high
