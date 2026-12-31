@@ -1,0 +1,24 @@
+command: ['node', 'server.mjs']
+
+# `valueFrom` names a resource in databricks.yml. All settings: "Settings" in README.md.
+env:
+  # The model or agent that answers.
+  - name: DATABRICKS_SERVING_ENDPOINT
+    valueFrom: serving-endpoint
+  # Which Databricks groups give which app role, as role:group pairs:
+  #   admin:my-app-admins,member:my-app-users
+  # Empty: everyone who can open the app is a "member".
+  - name: ROLE_GROUPS
+    value: ''
+
+  # Saved chats. Also uncomment `postgres` in databricks.yml.
+  # - name: LAKEBASE_ENDPOINT
+  #   valueFrom: postgres
+
+  # Ratings also go to MLflow. Also uncomment `experiment` in databricks.yml.
+  # - name: MLFLOW_EXPERIMENT_ID
+  #   valueFrom: experiment
+
+  # Ask the endpoint as the user instead of as the app. Also uncomment `user_api_scopes`.
+  # - name: MODEL_AS_USER
+  #   value: 'true'

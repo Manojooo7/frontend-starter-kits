@@ -19,11 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { kit: [standard, databricks, chat-app, chat-app-databricks] }
+      matrix:
+        kit: [standard, databricks, chat-app, chat-app-databricks, chat-app-databricks-express]
     defaults:
       run: { working-directory: 'kits/${{ matrix.kit }}' }
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 15
     env:
       HUSKY: '0'
+      # Only the Express kit has server tests that use it.
+      TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -41,7 +50,7 @@ jobs:
       - run: pnpm run test:e2e
       - if: matrix.kit == 'standard' || matrix.kit == 'chat-app'
         run: docker build --pull .
-      - if: endsWith(matrix.kit, 'databricks')
+      - if: contains(matrix.kit, 'databricks')
         run: pnpm run package
 
   chat-backend:

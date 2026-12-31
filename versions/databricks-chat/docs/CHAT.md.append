@@ -13,6 +13,15 @@ the message in `GET /chats/:id`: `"metadata": { "rating": "up" }`. No such endpo
 The edited question arrives with **the id it already had**. Replace it and drop everything after it, just
 as on Retry.
 
+### Sharing
+
+Set `SHARING` to `true` in `src/features/chat/config.ts` to let people share a chat by link. It needs:
+
+- `PUT /chats/:id/shared` with `{ "shared": true }` or `false`. Any 2xx will do. **Owner only.**
+- `"shared": true` on a shared chat in `GET /chats` and `GET /chats/:id`.
+- `GET /chats/:id` also answers other signed-in users when the chat is shared, with `"readOnly": true`.
+  Every other endpoint must keep refusing them.
+
 ### A form without a tool
 
 An agent without tools can write the form as a line in its answer:

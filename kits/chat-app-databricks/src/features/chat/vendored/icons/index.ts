@@ -1,6 +1,7 @@
 // From databricks/app-templates, changed for this kit. License: ../LICENSE (Databricks use only).
 export { ArrowUpIcon } from './ArrowUpIcon';
 export { CheckCircleIcon } from './CheckCircleIcon';
+export { CheckIcon } from './CheckIcon';
 export { ChevronDownIcon } from './ChevronDownIcon';
 export { ChevronUpIcon } from './ChevronUpIcon';
 export { CircleOutlineIcon } from './CircleOutlineIcon';
@@ -11,6 +12,7 @@ export { NewChatIcon } from './NewChatIcon';
 export { OverflowIcon } from './OverflowIcon';
 export { PencilIcon } from './PencilIcon';
 export { PlusIcon } from './PlusIcon';
+export { ShareIcon } from './ShareIcon';
 export { ShieldCheckIcon } from './ShieldCheckIcon';
 export { ShieldOffIcon } from './ShieldOffIcon';
 export { SidebarCollapseIcon } from './SidebarCollapseIcon';

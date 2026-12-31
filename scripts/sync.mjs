@@ -30,6 +30,15 @@ const KITS = [
     name: 'chat-app-databricks',
     layers: ['versions/databricks', 'addons/chat', 'versions/databricks-chat'],
   },
+  {
+    name: 'chat-app-databricks-express',
+    layers: [
+      'versions/databricks',
+      'addons/chat',
+      'versions/databricks-chat',
+      'versions/databricks-chat-express',
+    ],
+  },
 ];
 const SKIP = new Set([
   'node_modules',

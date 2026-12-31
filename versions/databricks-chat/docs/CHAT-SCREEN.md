@@ -17,8 +17,13 @@ that talks to the backend is the kit's own, one folder up. What the backend has 
 | The addresses, or an API with a different format                | `services.ts`, `transport.ts`                            |
 | The canned answers in mock mode                                 | `mocks.ts`                                               |
 
+## Two parts that need more from the backend
+
+Sharing a chat, and picking an answer up again after a page reload. Turn them on with `SHARING` and
+`RESUMABLE` in `src/features/chat/config.ts` once your backend has the endpoints for them
+([CHAT.md](CHAT.md)). The `chat-app-databricks-express` kit has both.
+
 ## Not included
 
-These parts of the Oxygen chat app need its own server: sharing a chat, and picking an answer up again
-after a page reload. File upload isn't in it either. Code blocks have no colours; add the
+File upload. Code blocks have no colours; add the
 `@streamdown/code` package if you want them.
