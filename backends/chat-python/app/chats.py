@@ -1,4 +1,4 @@
-"""The four endpoints of the chat screen."""
+"""The endpoints of the chat screen."""
 
 import json
 import logging
@@ -49,6 +49,21 @@ def get_chat(chat_id: str, user: CurrentUser, request: Request) -> dict[str, Any
     if chat is None:
         raise HTTPException(404, "This chat no longer exists.")
     return chat
+
+
+class Rated(BaseModel):
+    rating: Literal["up", "down"]
+
+
+# Only the Databricks kit's screen has thumbs up and down.
+@router.put("/chats/{chat_id}/messages/{message_id}/rating", status_code=204)
+def rate_answer(
+    chat_id: str, message_id: str, body: Rated, user: CurrentUser, request: Request
+) -> Response:
+    store: Store = request.app.state.store
+    if not store.rate(user.id, chat_id, message_id, body.rating):
+        raise HTTPException(404, "This answer no longer exists.")
+    return Response(status_code=204)
 
 
 @router.delete("/chats/{chat_id}", status_code=204)

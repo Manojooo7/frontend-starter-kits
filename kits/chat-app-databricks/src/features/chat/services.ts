@@ -53,3 +53,9 @@ export async function requestAnswer(
     throw error;
   }
 }
+
+export const rateAnswer = (chatId: string, messageId: string, rating: 'up' | 'down') =>
+  apiClient.put(
+    `/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(messageId)}/rating`,
+    { rating },
+  );

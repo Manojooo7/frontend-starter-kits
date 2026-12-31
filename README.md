@@ -1,13 +1,13 @@
 # Frontend starter kits
 
-Ready-to-copy React projects. Pick a hosting, with or without a chat screen. They all share the same code.
+Ready-to-copy React projects. Pick a hosting, with or without a chat screen. They share the same core.
 
 | Kit                                                  | Hosting                            | Sign-in                    | Chat screen |
 | ---------------------------------------------------- | ---------------------------------- | -------------------------- | ----------- |
 | [kits/standard](kits/standard)                       | Anywhere: Docker + nginx           | Your backend, any provider | No          |
 | [kits/databricks](kits/databricks)                   | Databricks Apps: small Node server | Databricks                 | No          |
 | [kits/chat-app](kits/chat-app)                       | Anywhere: Docker + nginx           | Your backend, any provider | Yes         |
-| [kits/chat-app-databricks](kits/chat-app-databricks) | Databricks Apps: small Node server | Databricks                 | Yes         |
+| [kits/chat-app-databricks](kits/chat-app-databricks) | Databricks Apps: small Node server | Databricks                 | Oxygen's    |
 
 ## Start an app
 
@@ -36,7 +36,12 @@ instead.
 - One example feature, Users, that shows the full pattern
 - Unit, component and browser tests, secret scanning, git hooks and pull request checks
 
-The chat kits add streamed answers, tool steps, choice forms, stop, retry and a chat history.
+The chat kits add streamed answers, tool steps, choice forms, stop, retry and a chat history. The
+Databricks one has the Oxygen chat app's screen, which can also edit a question and rate an answer.
+
+**`kits/chat-app-databricks` may only be used with Databricks services.** The Oxygen screen comes from a
+Databricks template, and that is its [license](versions/databricks-chat/src/features/chat/vendored/LICENSE).
+The other kits have no such limit.
 
 The kits have no backend. For the chat there is one in Python, in
 [backends/chat-python](backends/chat-python): copy that folder next to your app.
@@ -56,12 +61,13 @@ The kits have no backend. For the chat there is one in Python, in
 `kits/` is generated. Don't edit it by hand.
 
 ```
-core/                  everything the kits share; never mentions a hosting platform
-versions/standard/     hosting and sign-in for anywhere
-versions/databricks/   hosting and sign-in for Databricks Apps
-addons/chat/           the chat screen; never mentions a hosting platform
-backends/chat-python/  the backend for the chat kits; a project of its own, not generated
-kits/                  the result: core + one version, with or without the chat
+core/                      everything the kits share; never mentions a hosting platform
+versions/standard/         hosting and sign-in for anywhere
+versions/databricks/       hosting and sign-in for Databricks Apps
+addons/chat/               the chat screen; never mentions a hosting platform
+versions/databricks-chat/  the Oxygen screen, put over addons/chat; Databricks only
+backends/chat-python/      the backend for the chat kits; a project of its own, not generated
+kits/                      the result: core + one version, with or without the chat
 ```
 
 1. Edit `core/`, `versions/` or `addons/`.
@@ -70,7 +76,8 @@ kits/                  the result: core + one version, with or without the chat
 4. Commit both the source and `kits/`.
 
 New dependency? Run `pnpm add` inside a kit, then copy its `package.json` change and `pnpm-lock.yaml`
-to `core/`. The chat kits have more packages, so they have their own lockfile in `addons/chat/`: after
-any dependency change, run `pnpm install` in `kits/chat-app` too and copy its lockfile there.
+to `core/`. The chat kits have more packages, so they have their own lockfiles in `addons/chat/` and
+`versions/databricks-chat/`: after any dependency change, run `pnpm install` in `kits/chat-app` and
+`kits/chat-app-databricks` too and copy their lockfiles there.
 
 Pull requests fail if `kits/` is out of date or `core/` or `addons/` depends on Databricks.

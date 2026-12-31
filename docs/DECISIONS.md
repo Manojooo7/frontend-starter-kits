@@ -29,9 +29,13 @@ retry button. It never guesses a role.
 **The chat is an add-on to both hostings.** It is one folder, `addons/chat/`, put on top of either
 version. Apps without a chat don't carry its code or packages.
 
-**The chat screen is new code, not a copy.** `oxygen-chat-app` started from a Databricks template whose
-license allows use only with Databricks services. The screen here follows its behaviour but shares none
-of its code, so it can be used anywhere.
+**The two chat kits have different screens.** `oxygen-chat-app` started from a Databricks template whose
+license allows use only with Databricks services. So its screen is only in `kits/chat-app-databricks`,
+from `versions/databricks-chat/`, with the license next to it. `kits/chat-app` runs anywhere, so its screen
+is new code that shares none of Oxygen's.
+
+**Both screens talk to the backend in the same way.** The calls, stream handling and mocks are in
+`addons/chat/`. The Oxygen screen was moved onto them, so one backend serves both and a fix is made once.
 
 **The chat uses a public stream format.** Answers arrive in the AI SDK's UI message stream, which other
 backends already produce and any language can write. The format is in `addons/chat/docs/CHAT.md`.

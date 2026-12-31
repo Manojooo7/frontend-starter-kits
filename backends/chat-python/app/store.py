@@ -105,7 +105,7 @@ class Store:
                     )
                 )
                 return messages
-            # Retry sends the same question again: drop it and whatever came after.
+            # Retry and Edit send a question we have: drop it and whatever came after.
             ids = [message["id"] for message in saved]
             kept = saved[: ids.index(question["id"])] if question["id"] in ids else saved
             messages = [*kept, question]
@@ -118,6 +118,18 @@ class Store:
             saved = _locked_messages(db, user_id, chat_id)
             if saved and saved[-1]["id"] == question_id:
                 _save(db, user_id, chat_id, [*saved, answer])
+
+    def rate(self, user_id: str, chat_id: str, message_id: str, rating: str) -> bool:
+        """Keeps what the user thought of an answer. False if there is no such answer."""
+        with self._engine.begin() as db:
+            messages = _locked_messages(db, user_id, chat_id) or []
+            rated = [m for m in messages if m["id"] == message_id and m["role"] == "assistant"]
+            for message in rated:
+                message["metadata"] = {"rating": rating}
+            if rated:
+                # Not _save: a rating doesn't move the chat to the top.
+                db.execute(chats.update().where(*_is(user_id, chat_id)).values(messages=messages))
+            return bool(rated)
 
 
 def _is(user_id: str, chat_id: str) -> tuple[Any, Any]:

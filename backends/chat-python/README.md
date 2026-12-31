@@ -66,6 +66,8 @@ databricks bundle deploy && databricks bundle run app
 
 ### Anywhere else
 
+Use the `chat-app` kit here. The screen in `chat-app-databricks` may only be used with Databricks services.
+
 ```bash
 docker build -t my-backend .
 docker run -p 8000:8000 --env-file .env my-backend

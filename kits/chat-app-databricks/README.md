@@ -70,5 +70,9 @@ For hot reload against it, also set `VITE_DEV_API_PROXY=http://localhost:8000` i
 The app opens on a chat screen: streamed answers, tool steps, choice forms, stop, retry and a history.
 `pnpm dev:mock` answers with canned text, so you can try all of it without a model.
 
-Your backend needs four endpoints. They are listed in [docs/CHAT.md](docs/CHAT.md), with what to change
-to make the chat yours.
+Your backend needs a few endpoints, listed in [docs/CHAT.md](docs/CHAT.md). To make the screen yours, see
+[docs/CHAT-SCREEN.md](docs/CHAT-SCREEN.md).
+
+The screen is the Oxygen chat app's, in `src/features/chat/vendored`. **Its
+[license](src/features/chat/vendored/LICENSE) allows use only with Databricks services.** Keep that file,
+and don't move this kit to another host.

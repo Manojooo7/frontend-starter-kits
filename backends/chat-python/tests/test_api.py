@@ -118,6 +118,31 @@ def test_retry_replaces_the_old_answer(api: httpx.Client, model: FakeModel) -> N
     assert [message["parts"][0]["text"] for message in saved(api)] == ["Hi", "New"]
 
 
+def test_an_edited_question_replaces_everything_after_it(
+    api: httpx.Client, model: FakeModel
+) -> None:
+    model.scripts = [text("One"), text("Two"), text("Three")]
+    ask(api, question("First"))
+    ask(api, question("Second", "q2"))
+    ask(api, question("Better first"))
+    assert [message["parts"][0]["text"] for message in saved(api)] == ["Better first", "Three"]
+
+
+def test_rates_an_answer(api: httpx.Client, model: FakeModel) -> None:
+    model.scripts = [text("One"), text("Two")]
+    answer_id = ask(api, question("First"))[0]["messageId"]
+    url = f"/api/chats/c1/messages/{answer_id}/rating"
+    assert api.put(url, json={"rating": "down"}).status_code == 204
+    assert api.put(url, json={"rating": "up"}).status_code == 204
+    # The rating survives the next question.
+    ask(api, question("Second", "q2"))
+    assert saved(api)[1]["metadata"] == {"rating": "up"}
+
+    assert api.put(url, json={"rating": "meh"}).status_code == 422
+    assert api.put(url, json={"rating": "up"}, headers=BEN).status_code == 404
+    assert api.put("/api/chats/c1/messages/q1/rating", json={"rating": "up"}).status_code == 404
+
+
 def test_runs_a_tool_and_tells_the_model(api: httpx.Client, model: FakeModel) -> None:
     model.scripts = [
         [*text("Checking."), *tool("current_time", '{"timezone": "Asia/Kolkata"}')],
