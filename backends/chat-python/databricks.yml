@@ -1,0 +1,41 @@
+# Deploys the chat screen and this backend as one Databricks app. See README.md.
+bundle:
+  name: my-chat
+
+variables:
+  model:
+    description: Name of the serving endpoint that answers
+    default: databricks-claude-sonnet-4-5
+
+sync:
+  # The built chat screen is git-ignored, so it must be named here.
+  include:
+    - static/**
+  exclude:
+    - tests/**
+
+resources:
+  apps:
+    app:
+      name: my-chat-${bundle.target}
+      description: Chat app
+      source_code_path: .
+      resources:
+        - name: model
+          serving_endpoint:
+            name: ${var.model}
+            permission: CAN_QUERY
+        # Chats in Lakebase. Also set LAKEBASE_ENDPOINT in app.yaml.
+        # - name: database
+        #   postgres:
+        #     branch: projects/<project>/branches/<branch>
+        #     database: projects/<project>/branches/<branch>/databases/<database>
+        #     permission: CAN_CONNECT_AND_CREATE
+
+targets:
+  dev:
+    default: true
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

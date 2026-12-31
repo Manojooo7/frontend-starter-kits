@@ -1,0 +1,23 @@
+# Starts the packaged app the way Databricks does: only deploy/, no node_modules.
+name: Package
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+        env: { HUSKY: '0' }
+      - run: pnpm run package
+      - run: |
+          cp -r deploy "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          DATABRICKS_APP_PORT=8000 node server.mjs &
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8000/ | grep -q 'id="root"'

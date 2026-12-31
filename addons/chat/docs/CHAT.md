@@ -5,6 +5,10 @@ What your backend has to provide for the chat screen. The screen itself is in
 
 ## Endpoints
 
+A ready one in Python is in
+[backends/chat-python](https://github.com/Manojooo7/frontend-starter-kits/tree/main/backends/chat-python).
+Read on to write your own.
+
 All under `VITE_API_URL` (`/api`). Every endpoint must check that the chat belongs to the signed-in user.
 
 | Endpoint            | Answers with                                                             |
@@ -28,7 +32,8 @@ The body is `{ id, messages }`. The browser makes up the `id`, so the first mess
 - **Save the question before you start answering**, so a reload finds the chat.
 - **Don't trust earlier messages if you store them.** The browser can send anything; use your own copy.
 - **On Retry** the same question arrives again without the failed answer. Replace, don't add.
-- **When the connection closes, stop the model.** That is all the Stop button does.
+- **When the connection closes, stop the model.** That is all the Stop button does, unless you add
+  "Surviving a reload" below.
 
 Answer with `Content-Type: text/event-stream`, one JSON object per event. This is the
 [AI SDK UI message stream](https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol), so any backend that
@@ -60,6 +65,19 @@ data: {"type":"finish"}
 - **Nothing to say for a while?** Send a comment line (`: ping` and a blank line) every 15 seconds or so,
   or a proxy may close the connection.
 - **Proxies must not collect the answer first.** In nginx: `proxy_buffering off;`.
+
+## Surviving a reload
+
+Optional. Out of the box an answer stops when the page closes. To let it go on, have the backend keep
+answering after the connection closes and save the result, then set `RESUMABLE` to `true` in
+`src/features/chat/config.ts`. The screen then also picks an answer up when the connection drops. It needs:
+
+- `GET /chats/:id/stream`: the answer being written, **from its beginning**, in the same format as
+  `POST /chat`. An answer that ended a moment ago is fine too. 204 when there is none.
+- `POST /chats/:id/stop`: the Stop button, since closing the connection no longer stops the model. Any 2xx,
+  after what was written so far is saved.
+- `"answering": true` in `GET /chats/:id` while an answer is being written, with `messages` up to the
+  question.
 
 ## Choice forms
 

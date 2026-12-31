@@ -1,0 +1,25 @@
+# Databricks Asset Bundle. Deploys the packaged app: `pnpm run deploy`.
+bundle:
+  name: my-app
+
+sync:
+  # Only the packaged output is uploaded. It is git-ignored, so it must be named here.
+  paths:
+    - ./deploy
+  include:
+    - deploy/**
+
+resources:
+  apps:
+    app:
+      name: my-app-${bundle.target}
+      description: React app
+      source_code_path: ./deploy
+
+targets:
+  dev:
+    default: true
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

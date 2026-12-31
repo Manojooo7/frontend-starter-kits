@@ -1,0 +1,10 @@
+.env
+.venv/
+.databricks/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.db
+# The built chat screen, copied in before a deploy
+static/

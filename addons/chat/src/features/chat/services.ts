@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios';
 import { env } from '@/shared/config/env';
 import { api } from '@/shared/lib/axios';
 import { apiClient } from '@/shared/lib/apiClient';
@@ -27,17 +28,13 @@ async function readErrorBody(error: unknown) {
 }
 
 /**
- * Sends the conversation and returns the answer while it is being written.
- *
- * Goes through the shared axios instance, so it gets the same cookies, CSRF
+ * Goes through the shared axios instance, so an answer gets the same cookies, CSRF
  * header, session refresh and error messages as every other call.
  */
-export async function requestAnswer(
-  body: unknown,
-  signal: AbortSignal = new AbortController().signal,
-): Promise<ReadableStream<Uint8Array>> {
+async function openStream(request: AxiosRequestConfig, signal: AbortSignal) {
   try {
-    const response = await api.post<ReadableStream<Uint8Array>>('/chat', body, {
+    const response = await api.request<ReadableStream<Uint8Array>>({
+      ...request,
       signal,
       responseType: 'stream',
       headers: { Accept: 'text/event-stream' },
@@ -46,6 +43,7 @@ export async function requestAnswer(
       // Only fetch can hand over a response as it arrives. Mocks bring their own adapter.
       ...(env.useMocks ? {} : { adapter: 'fetch' }),
     });
+    if (response.status === 204) return null;
     // Stop has to end the reading as well as the request.
     return response.data.pipeThrough(new TransformStream(), { signal });
   } catch (error) {
@@ -53,3 +51,23 @@ export async function requestAnswer(
     throw error;
   }
 }
+
+/** Sends the conversation and returns the answer while it is being written. */
+export async function requestAnswer(
+  body: unknown,
+  signal = new AbortController().signal,
+): Promise<ReadableStream<Uint8Array>> {
+  const stream = await openStream({ method: 'post', url: '/chat', data: body }, signal);
+  if (!stream) throw new Error('The server sent no answer.');
+  return stream;
+}
+
+/** The answer the server is writing right now, from its start. Null when there is none. */
+export const requestRunningAnswer = (id: string, signal = new AbortController().signal) =>
+  openStream({ url: `/chats/${encodeURIComponent(id)}/stream` }, signal);
+
+export const stopAnswer = (id: string) =>
+  // If this fails the answer is finished and saved, which does no harm.
+  apiClient
+    .post(`/chats/${encodeURIComponent(id)}/stop`, undefined, { silent: true })
+    .catch(() => undefined);

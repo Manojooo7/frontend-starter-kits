@@ -87,7 +87,7 @@ const McpToolCard = ({
       />
       <McpToolContent>
         <McpToolInput input={part.input} />
-        {part.state === 'approval-requested' && (
+        {part.state === 'approval-requested' && !approval.readOnly && (
           <McpApprovalActions
             onApprove={() => void approval.submit(id, true)}
             onDeny={() => void approval.submit(id, false)}

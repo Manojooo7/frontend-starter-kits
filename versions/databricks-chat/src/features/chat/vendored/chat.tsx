@@ -1,7 +1,8 @@
 // From databricks/app-templates, changed for this kit. License: ./LICENSE (Databricks use only).
-import { useChat, type Chat } from '@ai-sdk/react';
+import { useChat } from '@ai-sdk/react';
 import { useCallback } from 'react';
 import { extractErrorMessage } from '@/shared/lib/axios';
+import type { Conversation } from '../conversation';
 import { useChats, useConversation, useStartChat } from '../hooks';
 import { rateAnswer } from '../services';
 import type { ChatMessage, Rating } from '../types';
@@ -59,7 +60,7 @@ const isErrorOnlyReply = (message?: ChatMessage) =>
   message.parts.length > 0 &&
   message.parts.every((part) => part.type === 'data-error' || part.type === 'step-start');
 
-function OpenChat({ chat }: { chat: Chat<ChatMessage> }) {
+function OpenChat({ chat }: { chat: Conversation }) {
   const {
     messages,
     status,
@@ -71,8 +72,10 @@ function OpenChat({ chat }: { chat: Chat<ChatMessage> }) {
     addToolApprovalResponse,
   } = useChat({ chat, throttle: 100 });
   const { data: chats } = useChats();
-  const approval = useApproval({ addToolApprovalResponse, sendMessage });
   const chatId = chat.id;
+  // Someone else's chat, shared by link.
+  const readOnly = chat.saved?.readOnly ?? false;
+  const approval = useApproval({ addToolApprovalResponse, sendMessage, readOnly });
 
   const last = messages.at(-1);
   const failed = status === 'error' || (status === 'ready' && isErrorOnlyReply(last));
@@ -104,20 +107,26 @@ function OpenChat({ chat }: { chat: Chat<ChatMessage> }) {
 
   return (
     <div className="overscroll-behavior-contain bg-background flex h-dvh min-w-0 touch-pan-y flex-col">
-      <ChatHeader title={chats?.find(({ id }) => id === chatId)?.title} />
+      <ChatHeader title={chats?.find(({ id }) => id === chatId)?.title ?? chat.saved?.title} />
 
       <Messages
         status={status}
         messages={messages}
         sendFailed={failed}
         approval={approval}
+        readOnly={readOnly}
         onSend={send}
         onRate={rate}
         onRetry={retry}
       />
 
       <div className="bg-background sticky bottom-0 z-1 mx-auto flex w-full max-w-4xl flex-col gap-2 border-t-0 px-2 pb-3 md:px-4 md:pb-4">
-        {failed && (
+        {readOnly && (
+          <p className="text-muted-foreground py-2 text-center text-sm">
+            This is a shared chat. You can read it, but not add to it.
+          </p>
+        )}
+        {failed && !readOnly && (
           <div
             role="alert"
             data-testid="response-interrupted"
@@ -129,7 +138,7 @@ function OpenChat({ chat }: { chat: Chat<ChatMessage> }) {
             </Button>
           </div>
         )}
-        <MultimodalInput status={status} onSend={send} onStop={() => void stop()} />
+        {!readOnly && <MultimodalInput status={status} onSend={send} onStop={() => void stop()} />}
       </div>
     </div>
   );

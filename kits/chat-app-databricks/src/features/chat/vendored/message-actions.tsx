@@ -15,7 +15,7 @@ interface MessageActionsProps {
   errorCount: number;
   showErrors: boolean;
   onToggleErrors: () => void;
-  onRate: (messageId: string, rating: Rating) => Promise<void>;
+  onRate?: (messageId: string, rating: Rating) => Promise<void>;
 }
 
 const textOf = (message: ChatMessage) =>
@@ -35,7 +35,10 @@ async function copy(text: string) {
   }
 }
 
-function RatingButtons({ message, onRate }: Pick<MessageActionsProps, 'message' | 'onRate'>) {
+function RatingButtons({
+  message,
+  onRate,
+}: Required<Pick<MessageActionsProps, 'message' | 'onRate'>>) {
   const [saving, setSaving] = useState(false);
   const current = message.metadata?.rating;
   const rate = async (rating: Rating) => {
@@ -111,7 +114,7 @@ export function MessageActions({
   return (
     <Actions className="-ml-0.5">
       {copyButton}
-      {RATINGS && <RatingButtons message={message} onRate={onRate} />}
+      {RATINGS && onRate && <RatingButtons message={message} onRate={onRate} />}
       {errorCount > 0 && (
         <Action
           tooltip={showErrors ? 'Hide errors' : 'Show errors'}

@@ -4,7 +4,7 @@ import { api } from '@/shared/lib/axios';
 
 /**
  * Login through Databricks Apps. The platform signs people in before the app
- * loads and tells server/server.mjs who they are; this only asks that server.
+ * loads and tells the server in server/ who they are; this only asks that server.
  *
  * There is no signOut: the session belongs to the Databricks workspace.
  */

@@ -26,9 +26,20 @@ const KITS = [
   { name: 'standard', layers: ['versions/standard'] },
   { name: 'databricks', layers: ['versions/databricks'] },
   { name: 'chat-app', layers: ['versions/standard', 'addons/chat'] },
+  { name: 'dashboard-app', layers: ['versions/standard', 'addons/dashboard'] },
+  { name: 'dashboard-app-databricks', layers: ['versions/databricks', 'addons/dashboard'] },
   {
     name: 'chat-app-databricks',
     layers: ['versions/databricks', 'addons/chat', 'versions/databricks-chat'],
+  },
+  {
+    name: 'chat-app-databricks-express',
+    layers: [
+      'versions/databricks',
+      'addons/chat',
+      'versions/databricks-chat',
+      'versions/databricks-chat-express',
+    ],
   },
 ];
 const SKIP = new Set([

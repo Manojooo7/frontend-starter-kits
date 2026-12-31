@@ -24,6 +24,8 @@ interface MessagesProps {
   /** The last request failed ("Response interrupted" is showing). */
   sendFailed: boolean;
   approval: Approval;
+  /** Someone else's chat: nothing in it can be changed. */
+  readOnly: boolean;
   onSend: (text: string, messageId?: string) => void;
   onRate: (messageId: string, rating: Rating) => Promise<void>;
   onRetry: () => void;
@@ -34,6 +36,7 @@ export function Messages({
   messages,
   sendFailed,
   approval,
+  readOnly,
   onSend,
   onRate,
   onRetry,
@@ -65,9 +68,10 @@ export function Messages({
                 <PreviewMessage
                   message={message}
                   isLoading={status === 'streaming' && index === lastIndex}
-                  canAnswer={!busy && (index === lastIndex || formFailed)}
+                  canAnswer={!busy && !readOnly && (index === lastIndex || formFailed)}
                   replaces={formFailed ? messages[lastQuestion]?.id : undefined}
-                  canEdit={!busy}
+                  canEdit={!busy && !readOnly}
+                  readOnly={readOnly}
                   approval={approval}
                   onSend={onSend}
                   onRate={onRate}
