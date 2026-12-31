@@ -43,7 +43,8 @@ Databricks one has the Oxygen chat app's screen, which can also edit a question 
 Databricks template, and that is its [license](versions/databricks-chat/src/features/chat/vendored/LICENSE).
 The other kits have no such limit.
 
-No kit has a backend or a database.
+The kits have no backend. For the chat there is one in Python, in
+[backends/chat-python](backends/chat-python): copy that folder next to your app.
 
 ## Docs
 
@@ -65,6 +66,7 @@ versions/standard/         hosting and sign-in for anywhere
 versions/databricks/       hosting and sign-in for Databricks Apps
 addons/chat/               the chat screen; never mentions a hosting platform
 versions/databricks-chat/  the Oxygen screen, put over addons/chat; Databricks only
+backends/chat-python/      the backend for the chat kits; a project of its own, not generated
 kits/                      the result: core + one version, with or without the chat
 ```
 

@@ -1,0 +1,7 @@
+.env
+.venv
+.databricks
+**/__pycache__
+.*_cache
+*.db
+tests

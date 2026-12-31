@@ -43,6 +43,13 @@ backends already produce and any language can write. The format is in `addons/ch
 **Open chats live in the query cache.** An answer keeps arriving while the user reads another chat, and
 signing out clears chats like all other data.
 
+**The chat backend calls models directly.** No agent framework: a short loop in `app/answer.py` asks the
+model, runs tools and asks again. It uses the OpenAI-style API because Databricks and most other services
+offer it.
+
+**One Databricks app for the chat.** The backend can serve the built screen, so there is one app to
+deploy, sign in to and give permissions.
+
 ## Not proven yet
 
 The Databricks kits are tested with simulated sign-in headers and group lookups, not in a real workspace.
@@ -54,4 +61,5 @@ On the first deploy, check that:
 - the app recovers when a Databricks session expires while a page is open
 - long chat answers arrive word by word and are not cut off
 
-The chat is tested with a pretend backend, not with a real model.
+The chat and its backend are tested with a pretend model, not a real one. Lakebase sign-in is not tested;
+plain Postgres is.
