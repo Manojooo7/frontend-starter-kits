@@ -55,3 +55,34 @@ test('offers a retry when loading failed', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(onRetry).toHaveBeenCalledOnce();
 });
+
+test('filters by a column value, and hides a column', async () => {
+  interface Person extends Row {
+    team: string;
+  }
+  const person = dataTableColumns<Person>();
+  const personColumns = person.columns([
+    person.accessor('name', { header: 'Name' }),
+    person.accessor('team', { header: 'Team', filterFn: 'equalsString' }),
+  ]);
+  const people = rows.map((row, index) => ({ ...row, team: index === 1 ? 'Legal' : 'Sales' }));
+  render(
+    <DataTable
+      columns={personColumns}
+      data={people}
+      getRowId={getRowId}
+      filters={[{ columnId: 'team', label: 'Team' }]}
+      columnToggle
+    />,
+  );
+
+  screen.getByRole('combobox', { name: 'Team' }).focus();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.click(await screen.findByRole('option', { name: 'Legal' }));
+  expect(names()).toEqual(['Alice', 'Legal']);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Columns' }));
+  await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Team' }));
+  await userEvent.keyboard('{Escape}');
+  expect(names()).toEqual(['Alice']);
+});

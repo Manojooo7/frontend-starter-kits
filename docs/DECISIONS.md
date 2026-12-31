@@ -29,6 +29,17 @@ retry button. It never guesses a role.
 **The chat is an add-on to both hostings.** It is one folder, `addons/chat/`, put on top of either
 version. Apps without a chat don't carry its code or packages.
 
+**The dashboard is an add-on too.** `addons/dashboard/` goes on top of either hosting. It follows the ideas of a
+real client app (steps saved as drafts, a leave warning, table filters) with a neutral example, "Requests".
+
+**The steps of a form are a list.** `steps.ts` names each step's schema and fields. The current step is worked
+out from the saved data, so reload, links and the back button can't skip an unfinished step.
+
+**Table filters are in `core/`.** They are off unless a table asks for them, and useful in every kit.
+
+**The dashboard kits use a data router.** React Router can only stop someone leaving an unsaved form with that
+kind. The routes themselves are listed the same way as in the other kits.
+
 **The two chat kits have different screens.** `oxygen-chat-app` started from a Databricks template whose
 license allows use only with Databricks services. So its screen is only in `kits/chat-app-databricks`,
 from `versions/databricks-chat/`, with the license next to it. `kits/chat-app` runs anywhere, so its screen
@@ -58,6 +69,8 @@ offer it.
 deploy, sign in to and give permissions.
 
 ## Not proven yet
+
+The dashboard kits have only been used with mock data, not with a real API.
 
 The Databricks kits are tested with simulated sign-in headers and group lookups, not in a real workspace.
 On the first deploy, check that:
