@@ -53,5 +53,5 @@ GitHub Actions: `.github/workflows/ci.yml`. GitLab: `.gitlab-ci.yml`. Delete the
 The app opens on a chat screen: streamed answers, tool steps, choice forms, stop, retry and a history.
 `pnpm dev:mock` answers with canned text, so you can try all of it without a model.
 
-Your backend needs four endpoints. They are listed in [docs/CHAT.md](docs/CHAT.md), with what to change
-to make the chat yours.
+Your backend needs a few endpoints, listed in [docs/CHAT.md](docs/CHAT.md). To make the screen yours, see
+[docs/CHAT-SCREEN.md](docs/CHAT-SCREEN.md).

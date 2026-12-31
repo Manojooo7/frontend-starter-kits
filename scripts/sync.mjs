@@ -5,8 +5,9 @@
  *   node scripts/sync.mjs --check   fail if kits/ is out of date, or core/ or
  *                                   addons/ mentions a hosting platform
  *
- * A layer may add files, replace earlier files, patch package.json
- * (package.patch.json) and append to any earlier file (<file>.append).
+ * A layer may add files, replace earlier files, drop earlier files (listed in
+ * remove.json), patch package.json (package.patch.json) and append to any
+ * earlier file (<file>.append).
  */
 import {
   existsSync,
@@ -25,7 +26,10 @@ const KITS = [
   { name: 'standard', layers: ['versions/standard'] },
   { name: 'databricks', layers: ['versions/databricks'] },
   { name: 'chat-app', layers: ['versions/standard', 'addons/chat'] },
-  { name: 'chat-app-databricks', layers: ['versions/databricks', 'addons/chat'] },
+  {
+    name: 'chat-app-databricks',
+    layers: ['versions/databricks', 'addons/chat', 'versions/databricks-chat'],
+  },
 ];
 const SKIP = new Set([
   'node_modules',
@@ -84,6 +88,10 @@ function addLayer(files, layer) {
         ...base,
         data: Buffer.from(`${JSON.stringify(merged, null, 2)}\n`),
       });
+    } else if (name === 'remove.json') {
+      for (const target of JSON.parse(file.data)) {
+        if (!files.delete(target)) problems.push(`${layer}/remove.json: there is no ${target}`);
+      }
     } else if (name.endsWith('.append')) {
       const target = name.slice(0, -'.append'.length);
       const base = files.get(target);

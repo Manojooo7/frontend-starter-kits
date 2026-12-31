@@ -1,0 +1,4 @@
+
+The screen is the Oxygen chat app's, in `src/features/chat/vendored`. **Its
+[license](src/features/chat/vendored/LICENSE) allows use only with Databricks services.** Keep that file,
+and don't move this kit to another host.

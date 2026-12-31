@@ -1,18 +1,9 @@
-# The chat screen
+# The chat backend
 
-Everything is in `src/features/chat`. The page is `src/pages/ChatPage.tsx`.
+What your backend has to provide for the chat screen. The screen itself is in
+[CHAT-SCREEN.md](CHAT-SCREEN.md).
 
-## Make it yours
-
-| To change                                        | Edit                          |
-| ------------------------------------------------ | ----------------------------- |
-| Greeting, suggestions, placeholder, small print  | `config.ts`                   |
-| How a message looks, or a new kind of content    | `components/Message.tsx`      |
-| The addresses, or an API with a different format | `services.ts`, `transport.ts` |
-| The canned answers in mock mode                  | `mocks.ts`                    |
-| The page the app opens on                        | `src/pages/HomePage.tsx`      |
-
-## What the backend provides
+## Endpoints
 
 All under `VITE_API_URL` (`/api`). Every endpoint must check that the chat belongs to the signed-in user.
 
@@ -92,8 +83,40 @@ ordinary tool step.
   Content-Security-Policy blocks images from other sites; keep it that way (`img-src 'self' data:`).
 - Chats are kept in memory only and are cleared at sign-out.
 
-## Not included
+## More that this screen can do
 
-File upload, thumbs up/down, editing a sent message, approving a tool before it runs, and picking an
-answer up again after a page reload. Code blocks have no colours; add the `@streamdown/code` package if
-you want them.
+### Thumbs up and down
+
+`PUT /chats/:id/messages/:messageId/rating` with `{ "rating": "up" }` or `"down"`. Any 2xx will do.
+`:messageId` is the `messageId` you sent in the `start` event. To show the rating again later, return it on
+the message in `GET /chats/:id`: `"metadata": { "rating": "up" }`. No such endpoint? Set `RATINGS` to
+`false` in `src/features/chat/config.ts`.
+
+### Editing a question
+
+The edited question arrives with **the id it already had**. Replace it and drop everything after it, just
+as on Retry.
+
+### A form without a tool
+
+An agent without tools can write the form as a line in its answer:
+
+```
+[[choices: {"groups":[{"label":"Any to leave out?","options":["No","Yes"],"textWhen":"Yes"}],"submit":"Start"}]]
+```
+
+`textWhen` adds a small text box when that option is picked. It also works in the `show_choices` tool.
+
+### Errors in the chat
+
+Send `{"type":"data-error","data":"..."}` to show a text to the user as an error. When the text is
+Databricks' own "Credential for user identity ... is not found for the connection ..." message, the screen
+shows a Login button instead.
+
+### Asking before a tool runs
+
+After the tool's `tool-input-available`, send
+`{"type":"tool-approval-request","toolCallId":"c1","approvalId":"a1"}`, then `finish`. The user sees Allow
+and Deny. On Allow, `POST /chat` arrives again with your own message last, where the tool step has
+`"state":"approval-responded"` and `"approval":{"id":"a1","approved":true}`. Check it against what you
+asked, run the tool, and continue with the same `messageId`. On Deny nothing is sent.

@@ -1,0 +1,10 @@
+[
+  "src/features/chat/components/ChatHistory.tsx",
+  "src/features/chat/components/ChatScreens.tsx",
+  "src/features/chat/components/ChoiceForm.tsx",
+  "src/features/chat/components/Composer.tsx",
+  "src/features/chat/components/Conversation.tsx",
+  "src/features/chat/components/Message.tsx",
+  "src/features/chat/components/ToolCard.tsx",
+  "src/features/chat/groupByAge.ts"
+]

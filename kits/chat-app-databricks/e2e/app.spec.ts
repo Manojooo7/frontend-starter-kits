@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('an admin can find and add a user', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await page.getByRole('link', { name: 'Users' }).click();
   await expect(page.getByText('1–10 of 12')).toBeVisible();
 
@@ -33,9 +34,10 @@ test('an API error is shown and the form stays open', async ({ page }) => {
 
 test('signing out returns to the sign-in page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: /^Account/ }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Account/ })).toBeVisible();
 });
 
 test('an unknown address shows the not-found page', async ({ page }) => {

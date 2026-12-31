@@ -1,18 +1,9 @@
-# The chat screen
+# The chat backend
 
-Everything is in `src/features/chat`. The page is `src/pages/ChatPage.tsx`.
+What your backend has to provide for the chat screen. The screen itself is in
+[CHAT-SCREEN.md](CHAT-SCREEN.md).
 
-## Make it yours
-
-| To change                                        | Edit                          |
-| ------------------------------------------------ | ----------------------------- |
-| Greeting, suggestions, placeholder, small print  | `config.ts`                   |
-| How a message looks, or a new kind of content    | `components/Message.tsx`      |
-| The addresses, or an API with a different format | `services.ts`, `transport.ts` |
-| The canned answers in mock mode                  | `mocks.ts`                    |
-| The page the app opens on                        | `src/pages/HomePage.tsx`      |
-
-## What the backend provides
+## Endpoints
 
 All under `VITE_API_URL` (`/api`). Every endpoint must check that the chat belongs to the signed-in user.
 
@@ -91,9 +82,3 @@ ordinary tool step.
 - An answer can contain an image address that leaks data when it loads. The hosting's
   Content-Security-Policy blocks images from other sites; keep it that way (`img-src 'self' data:`).
 - Chats are kept in memory only and are cleared at sign-out.
-
-## Not included
-
-File upload, thumbs up/down, editing a sent message, approving a tool before it runs, and picking an
-answer up again after a page reload. Code blocks have no colours; add the `@streamdown/code` package if
-you want them.

@@ -176,3 +176,15 @@ export const chatMocks: MockRoute[] = [
   },
   { method: 'post', path: '/chat', handle: ({ body }) => answer(body) },
 ];
+
+chatMocks.push({
+  method: 'put',
+  path: '/chats/:id/messages/:messageId/rating',
+  handle: ({ params, body }) => {
+    const chat = chats.find(({ id }) => id === params.get('id'));
+    const rated = chat?.messages.find(({ id }) => id === params.get('messageId'));
+    if (!rated) throw new MockError(404, { message: 'This answer no longer exists.' });
+    rated.metadata = body as ChatMessage['metadata'];
+    return null;
+  },
+});

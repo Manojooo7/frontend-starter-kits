@@ -265,11 +265,11 @@ export default defineConfig([
 
   // 6. Scoped relaxations and per-file security overrides
   {
-    files: ['src/shared/ui/**/*.tsx'],
+    files: ['src/shared/ui/**/*.tsx', 'src/**/vendored/**/*.tsx'],
     rules: {
-      // Vendored shadcn output: style and structure only. The security block
-      // above still applies in full. Fixes here would be reverted by the next
-      // `shadcn add`; our own components are still fully checked.
+      // Code from elsewhere, such as shadcn output: style and structure only. The
+      // security block above still applies in full. Fixes here would be reverted by
+      // the next `shadcn add`; our own components are still fully checked.
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/consistent-type-imports': 'off',
       'react-refresh/only-export-components': 'off',

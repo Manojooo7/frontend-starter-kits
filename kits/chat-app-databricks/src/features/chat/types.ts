@@ -1,6 +1,9 @@
 import type { UIMessage } from 'ai';
 
-export type ChatMessage = UIMessage;
+export type Rating = 'up' | 'down';
+
+/** `rating` is what the user thought of an answer. `data-error` parts are errors shown in the chat. */
+export type ChatMessage = UIMessage<{ rating?: Rating }, { error: string }>;
 
 export interface ChatSummary {
   id: string;
